@@ -36,7 +36,7 @@
  * \brief Checks configuration of I2C_XFER_MODE_ISR (no mode specific parameters)
  *
  * \param periphId   [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be I2C_NULL_PTR.
  *
  * \return Returns \ref I2C_REQUEST_OK if the parameters are valid. Otherwise returns
  *         \ref I2C_REQUEST_ERROR.

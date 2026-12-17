@@ -161,7 +161,7 @@ static i2c_XferErrorId_t        utI2c_LastError;
 static i2c_Data_t               utI2c_SlaveRx[ UT_I2C_SLAVE_BUF_SIZE ];
 static i2c_Data_t               utI2c_SlaveTx[ UT_I2C_SLAVE_BUF_SIZE ];
 
-/** Registers of the register device pattern (NULL - the buffers are kept) */
+/** Registers of the register device pattern (I2C_NULL_PTR - the buffers are kept) */
 static i2c_Data_t *             utI2c_SlaveRegTx;
 
 /** Slave callback records: address matches, direction and address of the last, completed transfers, result */
@@ -181,7 +181,7 @@ void setUp( void )
 
     TEST_ASSERT_EQUAL( REGMEM_REQUEST_OK, RegMem_Reset() );
 
-    utI2c_Isr          = NULL;
+    utI2c_Isr          = I2C_NULL_PTR;
     utI2c_GpioInitCnt  = 0u;
     utI2c_DmaInitCnt   = 0u;
     utI2c_DmaRemaining = 0u;
@@ -189,7 +189,7 @@ void setUp( void )
     utI2c_ErrorCnt     = 0u;
     utI2c_LastError    = I2C_XFER_ERROR_CNT;
 
-    utI2c_SlaveRegTx   = NULL;
+    utI2c_SlaveRegTx   = I2C_NULL_PTR;
     utI2c_SlaveAddrCnt = 0u;
     utI2c_SlaveDir     = I2C_SLAVE_DIR_CNT;
     utI2c_SlaveAddr    = 0xFFFFu;
@@ -232,7 +232,7 @@ void Ut_I2c_Get_ModuleVersion_ReturnsVersion( void )
 /**
  * \brief   I2c_Get_DefaultConfig() fills default configuration.
  *
- * \details Reads default configuration, then calls the function with NULL.
+ * \details Reads default configuration, then calls the function with I2C_NULL_PTR.
  *
  * \par Expected results
  * - I2C_REQUEST_OK, I2C1, PCLK clock source, 100 kHz, analog filter enabled
@@ -240,7 +240,7 @@ void Ut_I2c_Get_ModuleVersion_ReturnsVersion( void )
  *   addressing, master, no data configuration, SCL / SDA pins unused, no pull.
  * - Slave configuration: own address 1 = 0x00 (7-bit), own address 2 and general call
  *   disabled, no mask, clock stretching enabled, fill byte 0xFF.
- * - NULL pointer: I2C_REQUEST_ERROR.
+ * - I2C_NULL_PTR pointer: I2C_REQUEST_ERROR.
  */
 void Ut_I2c_Get_DefaultConfig_ReturnsDefaults( void )
 {
@@ -272,7 +272,7 @@ void Ut_I2c_Get_DefaultConfig_ReturnsDefaults( void )
     TEST_ASSERT_EQUAL( I2C_SDA_PIN_UNUSED,        config.SdaPin );
     TEST_ASSERT_EQUAL( I2C_PIN_PULL_NONE,         config.PinPull );
 
-    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_DefaultConfig( NULL ) );
+    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_DefaultConfig( I2C_NULL_PTR ) );
 }
 
 /* ============================ INITIALIZATION ============================== */
@@ -280,7 +280,7 @@ void Ut_I2c_Get_DefaultConfig_ReturnsDefaults( void )
 /**
  * \brief   I2c_Init() rejects invalid configuration.
  *
- * \details Calls I2c_Init() with NULL and with valid configuration where one item
+ * \details Calls I2c_Init() with I2C_NULL_PTR and with valid configuration where one item
  *          is invalid: peripheral, clock source, bus frequency 0 and above 400 kHz,
  *          analog / digital filter, address mode, role, pin pull. On devices without
  *          FLTR register also enabled analog filter and digital filter length 1.
@@ -293,7 +293,7 @@ void Ut_I2c_Init_InvalidConfig_ReturnsErrorWithoutAccess( void )
 {
     i2c_Config_t config = UtI2c_Get_Config();
 
-    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Init( NULL ) );
+    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Init( I2C_NULL_PTR ) );
 
     config.PeriphId = I2C_PERIPH_CNT;
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Init( &config ) );
@@ -566,7 +566,7 @@ void Ut_I2c_Set_PeriphActive_EnabledAndReported( void )
 {
     i2c_FlagState_t periphState = I2C_FLAG_INACTIVE;
 
-    UtI2c_Init( NULL );
+    UtI2c_Init( I2C_NULL_PTR );
 
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_PeriphInactive( UT_I2C_PERIPH ) );
     TEST_ASSERT_EQUAL_HEX32( 0u, UT_I2C_REG->CR1 & I2C_CR1_PE );
@@ -583,7 +583,7 @@ void Ut_I2c_Set_PeriphActive_EnabledAndReported( void )
 /**
  * \brief   Peripheral state functions reject invalid arguments.
  *
- * \details Calls the functions with invalid peripheral and NULL pointer.
+ * \details Calls the functions with invalid peripheral and I2C_NULL_PTR pointer.
  *
  * \par Expected results
  * - I2C_REQUEST_ERROR in all cases.
@@ -595,9 +595,9 @@ void Ut_I2c_Set_PeriphState_InvalidArgs_ReturnsError( void )
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_PeriphActive( I2C_PERIPH_CNT ) );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_PeriphInactive( I2C_PERIPH_CNT ) );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_PeriphState( I2C_PERIPH_CNT, &periphState ) );
-    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_PeriphState( UT_I2C_PERIPH, NULL ) );
+    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_PeriphState( UT_I2C_PERIPH, I2C_NULL_PTR ) );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_BusState( I2C_PERIPH_CNT, &periphState ) );
-    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_BusState( UT_I2C_PERIPH, NULL ) );
+    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_BusState( UT_I2C_PERIPH, I2C_NULL_PTR ) );
 }
 
 
@@ -611,7 +611,7 @@ void Ut_I2c_Set_PeriphState_InvalidArgs_ReturnsError( void )
  */
 void Ut_I2c_Set_PeriphInactive_StartPending_ReturnsErrorStaysEnabled( void )
 {
-    UtI2c_Init( NULL );
+    UtI2c_Init( I2C_NULL_PTR );
 
     UT_I2C_REG->CR1 |= I2C_CR1_START;
 
@@ -661,7 +661,7 @@ void Ut_I2c_Set_BusFreq_StandardAndFast_CcrTriseAndReadBack( void )
     const uint32_t     triseLut[ ] = { 43u,     43u,     13u,                13u                };
     i2c_FreqHz_t       busFreq     = 0u;
 
-    UtI2c_Init( NULL );
+    UtI2c_Init( I2C_NULL_PTR );
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_PeriphInactive( UT_I2C_PERIPH ) );
 
     for( uint32_t freqIdx = 0u; ( sizeof( freqLut ) / sizeof( freqLut[ 0u ] ) ) > freqIdx; freqIdx++ )
@@ -691,7 +691,7 @@ void Ut_I2c_Set_BusFreq_FastModeDutyCycle_SmallerErrorSelected( void )
 {
     i2c_FreqHz_t busFreq = 0u;
 
-    UtI2c_Init( NULL );
+    UtI2c_Init( I2C_NULL_PTR );
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_PeriphInactive( UT_I2C_PERIPH ) );
 
     utI2c_ClkHz = 10000000u;
@@ -722,7 +722,7 @@ void Ut_I2c_Set_BusFreq_StandardModeLowPeriodRespected( void )
 {
     const rcc_FreqHz_t clkLut[ ] = { 2000000u, 3000000u };
 
-    UtI2c_Init( NULL );
+    UtI2c_Init( I2C_NULL_PTR );
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_PeriphInactive( UT_I2C_PERIPH ) );
 
     for( uint32_t clkIdx = 0u; ( sizeof( clkLut ) / sizeof( clkLut[ 0u ] ) ) > clkIdx; clkIdx++ )
@@ -750,7 +750,7 @@ void Ut_I2c_Set_BusFreq_StandardModeLowPeriodRespected( void )
  */
 void Ut_I2c_Set_BusFreq_InvalidOrEnabled_ReturnsErrorWithoutWrite( void )
 {
-    UtI2c_Init( NULL );
+    UtI2c_Init( I2C_NULL_PTR );
 
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_BusFreq( UT_I2C_PERIPH, 400000u ) );
 
@@ -772,7 +772,7 @@ void Ut_I2c_Set_BusFreq_InvalidOrEnabled_ReturnsErrorWithoutWrite( void )
 /**
  * \brief   I2c_Get_BusFreq() rejects invalid arguments and not configured timing.
  *
- * \details Invalid peripheral, NULL pointer, CCR = 0 (peripheral not initialized).
+ * \details Invalid peripheral, I2C_NULL_PTR pointer, CCR = 0 (peripheral not initialized).
  *
  * \par Expected results
  * - I2C_REQUEST_ERROR in all cases.
@@ -782,7 +782,7 @@ void Ut_I2c_Get_BusFreq_InvalidArgs_ReturnsError( void )
     i2c_FreqHz_t busFreq = 0u;
 
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_BusFreq( I2C_PERIPH_CNT, &busFreq ) );
-    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_BusFreq( UT_I2C_PERIPH, NULL ) );
+    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_BusFreq( UT_I2C_PERIPH, I2C_NULL_PTR ) );
 
     Rcc_Get_PeriphClk_StubWithCallback( UtI2c_RccGetClkStub );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_BusFreq( UT_I2C_PERIPH, &busFreq ) );
@@ -807,7 +807,7 @@ void Ut_I2c_Set_Filters_DeviceCapability_RegisterAndReadBack( void )
     i2c_AnalogFilter_t  analogFilter  = I2C_ANALOG_FILTER_CNT;
     i2c_DigitalFilter_t digitalFilter = I2C_DIGITAL_FILTER_CNT;
 
-    UtI2c_Init( NULL );
+    UtI2c_Init( I2C_NULL_PTR );
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_PeriphInactive( UT_I2C_PERIPH ) );
 
 #if defined(I2C_FLTR_ANOFF)
@@ -845,7 +845,7 @@ void Ut_I2c_Set_Filters_DeviceCapability_RegisterAndReadBack( void )
 /**
  * \brief   Filter functions reject invalid requests.
  *
- * \details 1. Enabled peripheral, 2. invalid values, 3. invalid peripheral and NULL.
+ * \details 1. Enabled peripheral, 2. invalid values, 3. invalid peripheral and I2C_NULL_PTR.
  *
  * \par Expected results
  * - I2C_REQUEST_ERROR in all cases.
@@ -855,7 +855,7 @@ void Ut_I2c_Set_Filters_InvalidOrEnabled_ReturnsError( void )
     i2c_AnalogFilter_t  analogFilter  = I2C_ANALOG_FILTER_CNT;
     i2c_DigitalFilter_t digitalFilter = I2C_DIGITAL_FILTER_CNT;
 
-    UtI2c_Init( NULL );
+    UtI2c_Init( I2C_NULL_PTR );
 
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_AnalogFilter( UT_I2C_PERIPH, I2C_ANALOG_FILTER_DISABLED ) );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_DigitalFilter( UT_I2C_PERIPH, I2C_DIGITAL_FILTER_OFF ) );
@@ -867,9 +867,9 @@ void Ut_I2c_Set_Filters_InvalidOrEnabled_ReturnsError( void )
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_AnalogFilter( I2C_PERIPH_CNT, I2C_ANALOG_FILTER_DISABLED ) );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_DigitalFilter( I2C_PERIPH_CNT, I2C_DIGITAL_FILTER_OFF ) );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_AnalogFilter( I2C_PERIPH_CNT, &analogFilter ) );
-    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_AnalogFilter( UT_I2C_PERIPH, NULL ) );
+    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_AnalogFilter( UT_I2C_PERIPH, I2C_NULL_PTR ) );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_DigitalFilter( I2C_PERIPH_CNT, &digitalFilter ) );
-    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_DigitalFilter( UT_I2C_PERIPH, NULL ) );
+    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_DigitalFilter( UT_I2C_PERIPH, I2C_NULL_PTR ) );
 }
 
 
@@ -879,13 +879,13 @@ void Ut_I2c_Set_Filters_InvalidOrEnabled_ReturnsError( void )
  * \details Configures 10-bit and 7-bit mode, invalid values.
  *
  * \par Expected results
- * - Read back equals the request; invalid mode, peripheral or NULL: error.
+ * - Read back equals the request; invalid mode, peripheral or I2C_NULL_PTR: error.
  */
 void Ut_I2c_Set_AddrMode_7And10Bit_ReadBack( void )
 {
     i2c_AddrMode_t addrMode = I2C_ADDR_MODE_CNT;
 
-    UtI2c_Init( NULL );
+    UtI2c_Init( I2C_NULL_PTR );
 
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_AddrMode( UT_I2C_PERIPH, I2C_ADDR_MODE_10BIT ) );
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Get_AddrMode( UT_I2C_PERIPH, &addrMode ) );
@@ -897,7 +897,7 @@ void Ut_I2c_Set_AddrMode_7And10Bit_ReadBack( void )
 
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_AddrMode( UT_I2C_PERIPH, I2C_ADDR_MODE_CNT ) );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_AddrMode( I2C_PERIPH_CNT, I2C_ADDR_MODE_7BIT ) );
-    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_AddrMode( UT_I2C_PERIPH, NULL ) );
+    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_AddrMode( UT_I2C_PERIPH, I2C_NULL_PTR ) );
 }
 
 /* ============================== INTERRUPTS ================================ */
@@ -929,24 +929,24 @@ void Ut_I2c_Set_IrqPriority_EventAndErrorLines( void )
 /**
  * \brief   I2c_Get_IrqPriority() returns priority of event IRQ.
  *
- * \details NVIC mock returns priority 5 of event IRQ, then NULL pointer is used.
+ * \details NVIC mock returns priority 5 of event IRQ, then I2C_NULL_PTR pointer is used.
  *
  * \par Expected results
- * - I2C_REQUEST_OK and priority 5; NULL pointer: I2C_REQUEST_ERROR.
+ * - I2C_REQUEST_OK and priority 5; I2C_NULL_PTR pointer: I2C_REQUEST_ERROR.
  */
 void Ut_I2c_Get_IrqPriority_ReadFromEventLine( void )
 {
     static nvic_IrqPrio_t prio = UT_I2C_PRIO;
     i2c_IrqPrio_t         read = 0u;
 
-    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( UT_I2C_NVIC_EV, NULL, NVIC_REQUEST_OK );
+    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( UT_I2C_NVIC_EV, I2C_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Get_PeriphIrq_Prio_IgnoreArg_irqPrio();
     Nvic_Get_PeriphIrq_Prio_ReturnThruPtr_irqPrio( &prio );
 
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Get_IrqPriority( UT_I2C_PERIPH, &read ) );
     TEST_ASSERT_EQUAL_UINT32( UT_I2C_PRIO, read );
 
-    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_IrqPriority( UT_I2C_PERIPH, NULL ) );
+    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_IrqPriority( UT_I2C_PERIPH, I2C_NULL_PTR ) );
 }
 
 /* ======================= DATA HANDLING CONFIGURATION ====================== */
@@ -954,7 +954,7 @@ void Ut_I2c_Get_IrqPriority_ReadFromEventLine( void )
 /**
  * \brief   I2c_Set_DataConfig() rejects invalid configuration.
  *
- * \details Calls I2c_Set_DataConfig() with NULL, invalid peripheral and invalid
+ * \details Calls I2c_Set_DataConfig() with I2C_NULL_PTR, invalid peripheral and invalid
  *          transfer mode; I2c_Get_DataConfig() before initialization.
  *
  * \par Expected results
@@ -964,14 +964,14 @@ void Ut_I2c_Set_DataConfig_InvalidConfig_ReturnsErrorWithoutAccess( void )
 {
     i2c_DataConfig_t dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_ISR );
 
-    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_DataConfig( UT_I2C_PERIPH, NULL ) );
+    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_DataConfig( UT_I2C_PERIPH, I2C_NULL_PTR ) );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_DataConfig( I2C_PERIPH_CNT, &dataConfig ) );
 
     dataConfig.XferMode = I2C_XFER_MODE_CNT;
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_DataConfig( UT_I2C_PERIPH, &dataConfig ) );
 
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_DataConfig( UT_I2C_PERIPH, &dataConfig ) );
-    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_DataConfig( UT_I2C_PERIPH, NULL ) );
+    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_DataConfig( UT_I2C_PERIPH, I2C_NULL_PTR ) );
 }
 
 
@@ -1091,7 +1091,7 @@ void Ut_I2c_Set_DataConfig_Dma_StreamsInitialized( void )
 /**
  * \brief   I2c_Set_XferStart() rejects invalid requests.
  *
- * \details NULL request, 7-bit address 0x80, TxSize without buffer, RxSize without
+ * \details I2C_NULL_PTR request, 7-bit address 0x80, TxSize without buffer, RxSize without
  *          buffer, invalid peripheral.
  *
  * \par Expected results
@@ -1100,16 +1100,16 @@ void Ut_I2c_Set_DataConfig_Dma_StreamsInitialized( void )
 void Ut_I2c_Set_XferStart_InvalidRequest_ReturnsErrorWithoutStart( void )
 {
     const i2c_DataConfig_t dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_POLL );
-    i2c_XferRequest_t      request    = { .SlaveAddr = 0x80u, .TxData = utI2c_TxBuf, .TxSize = 1u, .RxData = NULL, .RxSize = 0u };
+    i2c_XferRequest_t      request    = { .SlaveAddr = 0x80u, .TxData = utI2c_TxBuf, .TxSize = 1u, .RxData = I2C_NULL_PTR, .RxSize = 0u };
     i2c_FunctionState_t    xferState  = I2C_FUNCTION_ACTIVE;
 
     UtI2c_Init( &dataConfig );
 
-    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_XferStart( UT_I2C_PERIPH, NULL ) );
+    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_XferStart( UT_I2C_PERIPH, I2C_NULL_PTR ) );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_XferStart( UT_I2C_PERIPH, &request ) );
 
     request.SlaveAddr = UT_I2C_SLAVE_ADDR;
-    request.TxData    = NULL;
+    request.TxData    = I2C_NULL_PTR;
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_XferStart( UT_I2C_PERIPH, &request ) );
 
     request.TxSize = 0u;
@@ -1138,9 +1138,9 @@ void Ut_I2c_Set_XferStart_NotReady_ReturnsErrorWithoutStart( void )
 {
     const i2c_DataConfig_t  noneConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_NONE );
     const i2c_DataConfig_t  pollConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_POLL );
-    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = utI2c_TxBuf, .TxSize = 1u, .RxData = NULL, .RxSize = 0u };
+    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = utI2c_TxBuf, .TxSize = 1u, .RxData = I2C_NULL_PTR, .RxSize = 0u };
 
-    UtI2c_Init( NULL );
+    UtI2c_Init( I2C_NULL_PTR );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_XferStart( UT_I2C_PERIPH, &request ) );
 
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_DataConfig( UT_I2C_PERIPH, &noneConfig ) );
@@ -1175,7 +1175,7 @@ void Ut_I2c_Set_XferStart_NotReady_ReturnsErrorWithoutStart( void )
 void Ut_I2c_Set_XferStart_RunningTransfer_SecondRequestRejected( void )
 {
     const i2c_DataConfig_t  dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_POLL );
-    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = utI2c_TxBuf, .TxSize = 1u, .RxData = NULL, .RxSize = 0u };
+    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = utI2c_TxBuf, .TxSize = 1u, .RxData = I2C_NULL_PTR, .RxSize = 0u };
 
     UtI2c_Init( &dataConfig );
     UT_I2C_REG->SR1  = I2C_SR1_AF | I2C_SR1_ARLO | I2C_SR1_BERR | I2C_SR1_OVR;
@@ -1208,7 +1208,7 @@ void Ut_I2c_Set_XferStart_RunningTransfer_SecondRequestRejected( void )
 void Ut_I2c_Task_PollWrite_BytesWrittenAndStopAfterBtf( void )
 {
     const i2c_DataConfig_t  dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_POLL );
-    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = utI2c_TxBuf, .TxSize = 2u, .RxData = NULL, .RxSize = 0u };
+    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = utI2c_TxBuf, .TxSize = 2u, .RxData = I2C_NULL_PTR, .RxSize = 0u };
 
     UtI2c_Init( &dataConfig );
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_XferStart( UT_I2C_PERIPH, &request ) );
@@ -1318,7 +1318,7 @@ void Ut_I2c_Task_PollWriteRead_RepeatedStartAndBtfReception( void )
 void Ut_I2c_Task_PollReadOneByte_NackAndStopOnAddr( void )
 {
     const i2c_DataConfig_t  dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_POLL );
-    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = NULL, .TxSize = 0u, .RxData = utI2c_RxBuf, .RxSize = 1u };
+    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = I2C_NULL_PTR, .TxSize = 0u, .RxData = utI2c_RxBuf, .RxSize = 1u };
 
     UtI2c_Init( &dataConfig );
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_XferStart( UT_I2C_PERIPH, &request ) );
@@ -1352,7 +1352,7 @@ void Ut_I2c_Task_PollReadOneByte_NackAndStopOnAddr( void )
 void Ut_I2c_Task_PollReadTwoBytes_PosAndBtf( void )
 {
     const i2c_DataConfig_t  dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_POLL );
-    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = NULL, .TxSize = 0u, .RxData = utI2c_RxBuf, .RxSize = 2u };
+    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = I2C_NULL_PTR, .TxSize = 0u, .RxData = utI2c_RxBuf, .RxSize = 2u };
 
     UtI2c_Init( &dataConfig );
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_XferStart( UT_I2C_PERIPH, &request ) );
@@ -1387,7 +1387,7 @@ void Ut_I2c_Task_PollReadTwoBytes_PosAndBtf( void )
 void Ut_I2c_Task_PollReadFiveBytes_RxneThenBtfProcedure( void )
 {
     const i2c_DataConfig_t  dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_POLL );
-    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = NULL, .TxSize = 0u, .RxData = utI2c_RxBuf, .RxSize = 5u };
+    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = I2C_NULL_PTR, .TxSize = 0u, .RxData = utI2c_RxBuf, .RxSize = 5u };
 
     UtI2c_Init( &dataConfig );
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_XferStart( UT_I2C_PERIPH, &request ) );
@@ -1434,7 +1434,7 @@ void Ut_I2c_Task_PollReadFiveBytes_RxneThenBtfProcedure( void )
 void Ut_I2c_Task_PollAddressOnly_StopOnAddr( void )
 {
     const i2c_DataConfig_t  dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_POLL );
-    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = NULL, .TxSize = 0u, .RxData = NULL, .RxSize = 0u };
+    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = I2C_NULL_PTR, .TxSize = 0u, .RxData = I2C_NULL_PTR, .RxSize = 0u };
 
     UtI2c_Init( &dataConfig );
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_XferStart( UT_I2C_PERIPH, &request ) );
@@ -1463,7 +1463,7 @@ void Ut_I2c_Task_PollAddressOnly_StopOnAddr( void )
 void Ut_I2c_Task_PollNack_StopAndNackError( void )
 {
     const i2c_DataConfig_t  dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_POLL );
-    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = utI2c_TxBuf, .TxSize = 2u, .RxData = NULL, .RxSize = 0u };
+    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = utI2c_TxBuf, .TxSize = 2u, .RxData = I2C_NULL_PTR, .RxSize = 0u };
 
     UtI2c_Init( &dataConfig );
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_XferStart( UT_I2C_PERIPH, &request ) );
@@ -1492,7 +1492,7 @@ void Ut_I2c_Task_PollNack_StopAndNackError( void )
 void Ut_I2c_Task_PollArbitrationLost_ErrorWithoutStop( void )
 {
     const i2c_DataConfig_t  dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_POLL );
-    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = utI2c_TxBuf, .TxSize = 2u, .RxData = NULL, .RxSize = 0u };
+    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = utI2c_TxBuf, .TxSize = 2u, .RxData = I2C_NULL_PTR, .RxSize = 0u };
 
     UtI2c_Init( &dataConfig );
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_XferStart( UT_I2C_PERIPH, &request ) );
@@ -1520,7 +1520,7 @@ void Ut_I2c_Task_PollArbitrationLost_ErrorWithoutStop( void )
 void Ut_I2c_Task_PollBusError_IgnoredInMasterModeReportedOtherwise( void )
 {
     const i2c_DataConfig_t  dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_POLL );
-    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = utI2c_TxBuf, .TxSize = 2u, .RxData = NULL, .RxSize = 0u };
+    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = utI2c_TxBuf, .TxSize = 2u, .RxData = I2C_NULL_PTR, .RxSize = 0u };
 
     UtI2c_Init( &dataConfig );
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_XferStart( UT_I2C_PERIPH, &request ) );
@@ -1558,7 +1558,7 @@ void Ut_I2c_Task_PollBusError_IgnoredInMasterModeReportedOtherwise( void )
 void Ut_I2c_Task_Poll10BitWrite_HeaderAndSecondAddressByte( void )
 {
     const i2c_DataConfig_t  dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_POLL );
-    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR10, .TxData = utI2c_TxBuf, .TxSize = 1u, .RxData = NULL, .RxSize = 0u };
+    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR10, .TxData = utI2c_TxBuf, .TxSize = 1u, .RxData = I2C_NULL_PTR, .RxSize = 0u };
 
     UtI2c_Init( &dataConfig );
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_AddrMode( UT_I2C_PERIPH, I2C_ADDR_MODE_10BIT ) );
@@ -1591,7 +1591,7 @@ void Ut_I2c_Task_Poll10BitWrite_HeaderAndSecondAddressByte( void )
 void Ut_I2c_Task_Poll10BitRead_RepeatedStartWithReadHeader( void )
 {
     const i2c_DataConfig_t  dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_POLL );
-    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR10, .TxData = NULL, .TxSize = 0u, .RxData = utI2c_RxBuf, .RxSize = 1u };
+    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR10, .TxData = I2C_NULL_PTR, .TxSize = 0u, .RxData = utI2c_RxBuf, .RxSize = 1u };
 
     UtI2c_Init( &dataConfig );
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_AddrMode( UT_I2C_PERIPH, I2C_ADDR_MODE_10BIT ) );
@@ -1632,7 +1632,7 @@ void Ut_I2c_Task_Poll10BitRead_RepeatedStartWithReadHeader( void )
 void Ut_I2c_Set_XferStop_RunningTransfer_AbortedBySoftwareReset( void )
 {
     const i2c_DataConfig_t  dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_POLL );
-    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = utI2c_TxBuf, .TxSize = 2u, .RxData = NULL, .RxSize = 0u };
+    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = utI2c_TxBuf, .TxSize = 2u, .RxData = I2C_NULL_PTR, .RxSize = 0u };
     i2c_FunctionState_t     xferState  = I2C_FUNCTION_ACTIVE;
     i2c_XferErrorId_t       xferError  = I2C_XFER_ERROR_CNT;
 
@@ -1663,7 +1663,7 @@ void Ut_I2c_Set_XferStop_RunningTransfer_AbortedBySoftwareReset( void )
 /**
  * \brief   Transfer state and error getters reject invalid arguments.
  *
- * \details Invalid peripheral and NULL pointers.
+ * \details Invalid peripheral and I2C_NULL_PTR pointers.
  *
  * \par Expected results
  * - I2C_REQUEST_ERROR in all cases.
@@ -1674,9 +1674,9 @@ void Ut_I2c_Get_XferStateError_InvalidArgs_ReturnsError( void )
     i2c_XferErrorId_t   xferError = I2C_XFER_ERROR_CNT;
 
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_XferState( I2C_PERIPH_CNT, &xferState ) );
-    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_XferState( UT_I2C_PERIPH, NULL ) );
+    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_XferState( UT_I2C_PERIPH, I2C_NULL_PTR ) );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_XferError( I2C_PERIPH_CNT, &xferError ) );
-    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_XferError( UT_I2C_PERIPH, NULL ) );
+    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_XferError( UT_I2C_PERIPH, I2C_NULL_PTR ) );
 }
 
 /* ============================ ISR TRANSFERS =============================== */
@@ -1695,7 +1695,7 @@ void Ut_I2c_Get_XferStateError_InvalidArgs_ReturnsError( void )
 void Ut_I2c_Isr_Write_BufferInterruptOnlyForData( void )
 {
     const i2c_DataConfig_t  dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_ISR );
-    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = utI2c_TxBuf, .TxSize = 2u, .RxData = NULL, .RxSize = 0u };
+    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = utI2c_TxBuf, .TxSize = 2u, .RxData = I2C_NULL_PTR, .RxSize = 0u };
 
     UtI2c_Init( &dataConfig );
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_XferStart( UT_I2C_PERIPH, &request ) );
@@ -1733,7 +1733,7 @@ void Ut_I2c_Isr_Write_BufferInterruptOnlyForData( void )
 void Ut_I2c_Isr_ReadFourBytes_BufferInterruptUntilBtfProcedure( void )
 {
     const i2c_DataConfig_t  dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_ISR );
-    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = NULL, .TxSize = 0u, .RxData = utI2c_RxBuf, .RxSize = 4u };
+    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = I2C_NULL_PTR, .TxSize = 0u, .RxData = utI2c_RxBuf, .RxSize = 4u };
 
     UtI2c_Init( &dataConfig );
     TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Set_XferStart( UT_I2C_PERIPH, &request ) );
@@ -1863,7 +1863,7 @@ void Ut_I2c_Dma_WriteRead_StreamsArmedAndRxCompleteEndsTransfer( void )
 void Ut_I2c_Dma_ReadOneByte_ByBufferInterrupt( void )
 {
     const i2c_DataConfig_t  dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_DMA );
-    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = NULL, .TxSize = 0u, .RxData = utI2c_RxBuf, .RxSize = 1u };
+    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = I2C_NULL_PTR, .TxSize = 0u, .RxData = utI2c_RxBuf, .RxSize = 1u };
 
     UtI2c_Init( &dataConfig );
     UtI2c_Reset_Mocks();
@@ -1899,7 +1899,7 @@ void Ut_I2c_Dma_ReadOneByte_ByBufferInterrupt( void )
 void Ut_I2c_Dma_TransferError_TransferAborted( void )
 {
     const i2c_DataConfig_t  dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_DMA );
-    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = utI2c_TxBuf, .TxSize = 2u, .RxData = NULL, .RxSize = 0u };
+    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = utI2c_TxBuf, .TxSize = 2u, .RxData = I2C_NULL_PTR, .RxSize = 0u };
 
     UtI2c_Init( &dataConfig );
     UtI2c_Reset_Mocks();
@@ -2079,7 +2079,7 @@ void Ut_I2c_Set_DataConfig_Reconfigured_PreviousModeReleased( void )
 void Ut_I2c_Dma_RxTransferError_TransferAborted( void )
 {
     const i2c_DataConfig_t  dataConfig = UtI2c_Get_DataConfig( I2C_XFER_MODE_DMA );
-    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = NULL, .TxSize = 0u, .RxData = utI2c_RxBuf, .RxSize = 3u };
+    const i2c_XferRequest_t request    = { .SlaveAddr = UT_I2C_SLAVE_ADDR, .TxData = I2C_NULL_PTR, .TxSize = 0u, .RxData = utI2c_RxBuf, .RxSize = 3u };
 
     UtI2c_Init( &dataConfig );
 
@@ -2163,7 +2163,7 @@ void Ut_I2c_Dma_AllStreams_OwnPeripheralReported( void )
         UtI2c_Ignore_PeriphMocks();
         Nvic_Set_PeriphIrq_Handler_StubWithCallback( UtI2c_NvicAnyHandlerStub );
         Rcc_Get_PeriphClk_StubWithCallback( UtI2c_RccAnyClkStub );
-        utI2c_AnyIsr     = NULL;
+        utI2c_AnyIsr     = I2C_NULL_PTR;
         utI2c_DmaInitCnt = 0u;
 
         TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Init( &config ) );
@@ -2296,7 +2296,7 @@ void Ut_I2c_Isr_AllPeriphs_EndWithDsb( void )
         UtI2c_Ignore_PeriphMocks();
         Nvic_Set_PeriphIrq_Handler_StubWithCallback( UtI2c_NvicAnyHandlerStub );
         Rcc_Get_PeriphClk_StubWithCallback( UtI2c_RccAnyClkStub );
-        utI2c_AnyIsr = NULL;
+        utI2c_AnyIsr = I2C_NULL_PTR;
 
         TEST_ASSERT_EQUAL( I2C_REQUEST_OK, I2c_Init( &config ) );
         TEST_ASSERT_NOT_NULL( utI2c_AnyIsr );
@@ -2480,8 +2480,8 @@ void Ut_I2c_Set_ListenStartStop_Isr_AcknowledgeAndIrqsSwitched( void )
 /**
  * \brief   Listen start and slave services reject invalid requests.
  *
- * \details Master role: listen start, slave buffer, slave result; slave role: mode NONE, NULL
- *          buffer, buffer size without buffer, invalid peripheral, NULL pointers, master
+ * \details Master role: listen start, slave buffer, slave result; slave role: mode NONE, I2C_NULL_PTR
+ *          buffer, buffer size without buffer, invalid peripheral, I2C_NULL_PTR pointers, master
  *          transfer; while listening: second start, data handling change, invalid buffer.
  *
  * \par Expected results
@@ -2494,9 +2494,9 @@ void Ut_I2c_Set_ListenStart_InvalidRequests_ReturnsError( void )
     i2c_SlaveConfig_t       slaveConfig = UtI2c_Get_SlaveConfig();
     i2c_SlaveResult_t       result;
     const i2c_SlaveBuffer_t buffer  = { utI2c_SlaveRx, UT_I2C_SLAVE_BUF_SIZE, utI2c_SlaveTx, UT_I2C_SLAVE_BUF_SIZE };
-    const i2c_SlaveBuffer_t noRx    = { NULL, 1u, utI2c_SlaveTx, UT_I2C_SLAVE_BUF_SIZE };
-    const i2c_SlaveBuffer_t noTx    = { utI2c_SlaveRx, UT_I2C_SLAVE_BUF_SIZE, NULL, 1u };
-    const i2c_XferRequest_t request = { UT_I2C_SLAVE_ADDR, utI2c_TxBuf, 1u, NULL, 0u };
+    const i2c_SlaveBuffer_t noRx    = { I2C_NULL_PTR, 1u, utI2c_SlaveTx, UT_I2C_SLAVE_BUF_SIZE };
+    const i2c_SlaveBuffer_t noTx    = { utI2c_SlaveRx, UT_I2C_SLAVE_BUF_SIZE, I2C_NULL_PTR, 1u };
+    const i2c_XferRequest_t request = { UT_I2C_SLAVE_ADDR, utI2c_TxBuf, 1u, I2C_NULL_PTR, 0u };
 
     UtI2c_Init( &dataConfig );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_ListenStart( UT_I2C_PERIPH, &buffer ) );
@@ -2507,12 +2507,12 @@ void Ut_I2c_Set_ListenStart_InvalidRequests_ReturnsError( void )
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_ListenStart( UT_I2C_PERIPH, &buffer ) );
 
     UtI2c_Init_Slave( &dataConfig, &slaveConfig );
-    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_ListenStart( UT_I2C_PERIPH, NULL ) );
+    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_ListenStart( UT_I2C_PERIPH, I2C_NULL_PTR ) );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_ListenStart( UT_I2C_PERIPH, &noRx ) );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_ListenStart( UT_I2C_PERIPH, &noTx ) );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_ListenStart( I2C_PERIPH_CNT, &buffer ) );
-    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_SlaveResult( UT_I2C_PERIPH, NULL ) );
-    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_ListenState( UT_I2C_PERIPH, NULL ) );
+    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_SlaveResult( UT_I2C_PERIPH, I2C_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Get_ListenState( UT_I2C_PERIPH, I2C_NULL_PTR ) );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_ListenStop( I2C_PERIPH_CNT ) );
     TEST_ASSERT_EQUAL( I2C_REQUEST_ERROR, I2c_Set_XferStart( UT_I2C_PERIPH, &request ) );
 
@@ -3288,8 +3288,8 @@ static i2c_DataConfig_t UtI2c_Get_DataConfig( i2c_XferMode_t xferMode )
     dataConfig.IrqPriority          = UT_I2C_PRIO;
     dataConfig.XferCompleteCallback      = UtI2c_XferCompleteCallback;
     dataConfig.ErrorCallback             = UtI2c_ErrorCallback;
-    dataConfig.SlaveAddrCallback         = NULL;
-    dataConfig.SlaveXferCompleteCallback = NULL;
+    dataConfig.SlaveAddrCallback         = I2C_NULL_PTR;
+    dataConfig.SlaveXferCompleteCallback = I2C_NULL_PTR;
 
     return ( dataConfig );
 }
@@ -3299,7 +3299,7 @@ static i2c_DataConfig_t UtI2c_Get_DataConfig( i2c_XferMode_t xferMode )
  * \brief Initializes I2C1 (100 kHz, PCLK1 42 MHz) with ignored RCC / NVIC / GPIO /
  *        DMA calls.
  *
- * \param dataConfig [in]: Data handling configuration (NULL - not initialized)
+ * \param dataConfig [in]: Data handling configuration (I2C_NULL_PTR - not initialized)
  */
 static void UtI2c_Init( const i2c_DataConfig_t * const dataConfig )
 {
@@ -3504,7 +3504,7 @@ static void UtI2c_SlaveAddrCallback( i2c_SlaveDir_t slaveDir, i2c_SlaveAddr_t ma
     utI2c_SlaveDir  = slaveDir;
     utI2c_SlaveAddr = matchedAddr;
 
-    if( ( NULL               != utI2c_SlaveRegTx ) &&
+    if( ( I2C_NULL_PTR       != utI2c_SlaveRegTx ) &&
         ( I2C_SLAVE_DIR_READ == slaveDir         )    )
     {
         const i2c_DataCnt_t     regAddr = utI2c_SlaveRx[ 0u ];

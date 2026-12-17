@@ -57,10 +57,10 @@ typedef struct
 /** \brief Interrupt callbacks of DMA streams of one I2C peripheral */
 typedef struct
 {
-    dma_IsrCallback TxErrorIsr;    /**< Transmission transfer error handler    */
-    dma_IsrCallback RxErrorIsr;    /**< Reception transfer error handler       */
-    dma_IsrCallback TxCompleteIsr; /**< Transmission transfer complete handler */
-    dma_IsrCallback RxCompleteIsr; /**< Reception transfer complete handler    */
+    dma_IsrCallback_t TxErrorIsr;    /**< Transmission transfer error handler    */
+    dma_IsrCallback_t RxErrorIsr;    /**< Reception transfer error handler       */
+    dma_IsrCallback_t TxCompleteIsr; /**< Transmission transfer complete handler */
+    dma_IsrCallback_t RxCompleteIsr; /**< Reception transfer complete handler    */
 }   i2c_DmaIsrConfig_t;
 
 
@@ -194,7 +194,7 @@ static i2c_DmaStreamState_t i2c_DmaStreamState[ I2C_PERIPH_CNT ][ I2C_DMA_DIR_CN
  *        share a stream)
  *
  * \param periphId   [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be I2C_NULL_PTR.
  *
  * \return Returns \ref I2C_REQUEST_OK if the configuration is valid. Otherwise returns
  *         \ref I2C_REQUEST_ERROR.
@@ -711,7 +711,7 @@ i2c_RequestState_t I2c_Dma_SlavePhaseEnd( i2c_PeriphId_t periphId )
  * \param periphId    [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
  * \param dmaDir      [in]: Transfer direction
  * \param dmaCode     [in]: Item of \ref i2c_TxDma_t / \ref i2c_RxDma_t (encoded DMA stream)
- * \param channelSel [out]: Pointer to store the channel selection. Must not be NULL.
+ * \param channelSel [out]: Pointer to store the channel selection. Must not be I2C_NULL_PTR.
  *
  * \return Returns \ref I2C_REQUEST_OK if the stream is connected to the request. Otherwise
  *         returns \ref I2C_REQUEST_ERROR.
@@ -1071,7 +1071,7 @@ static i2c_RequestState_t I2c_Dma_Set_Stop( i2c_PeriphId_t periphId, i2c_DmaDir_
  *
  * \param periphId   [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
  * \param dmaDir     [in]: Transfer direction
- * \param remaining [out]: Pointer to store the count. Must not be NULL.
+ * \param remaining [out]: Pointer to store the count. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
