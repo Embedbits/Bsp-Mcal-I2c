@@ -469,7 +469,7 @@ i2c_ModuleVersion_t I2c_Get_ModuleVersion( void )
  * \note  Pins are configured before the peripheral is enabled - external pull-up resistors keep
  *        the bus idle in the meantime.
  *
- * \param i2cConfig [in]: Pointer to configuration structure. Must not be NULL.
+ * \param i2cConfig [in]: Pointer to configuration structure. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -715,7 +715,7 @@ void I2c_Task( void )
  * configuration: own address 1 not set (0x00 - must be set for the slave), 7-bit, own address 2
  * and general call disabled, clock stretching enabled, fill byte 0xFF.
  *
- * \param i2cConfig [out]: Pointer to configuration structure. Must not be NULL.
+ * \param i2cConfig [out]: Pointer to configuration structure. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -818,7 +818,7 @@ i2c_RequestState_t I2c_Set_PeriphInactive( i2c_PeriphId_t periphId )
  *
  * \param periphId     [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
  * \param periphState [out]: Pointer to store the activation state (\ref i2c_FlagState_t).
- *                           Must not be NULL.
+ *                           Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -983,7 +983,7 @@ i2c_RequestState_t I2c_Set_BusFreq( i2c_PeriphId_t periphId, i2c_FreqHz_t busFre
  *        (typical values of the speed mode are used) and on clock stretching of the slaves.
  *
  * \param periphId [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
- * \param busFreq [out]: Pointer to store the SCL frequency in Hz. Must not be NULL.
+ * \param busFreq [out]: Pointer to store the SCL frequency in Hz. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -1128,7 +1128,7 @@ i2c_RequestState_t I2c_Set_AnalogFilter( i2c_PeriphId_t periphId, i2c_AnalogFilt
  *
  * \param periphId      [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
  * \param analogFilter [out]: Pointer to store the filter state (\ref i2c_AnalogFilter_t).
- *                            Must not be NULL.
+ *                            Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -1225,7 +1225,7 @@ i2c_RequestState_t I2c_Set_DigitalFilter( i2c_PeriphId_t periphId, i2c_DigitalFi
  *
  * \param periphId       [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
  * \param digitalFilter [out]: Pointer to store the filter length (\ref i2c_DigitalFilter_t).
- *                             Must not be NULL.
+ *                             Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -1321,7 +1321,7 @@ i2c_RequestState_t I2c_Set_AddrMode( i2c_PeriphId_t periphId, i2c_AddrMode_t add
  *
  * \param periphId  [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
  * \param addrMode [out]: Pointer to store the addressing mode (\ref i2c_AddrMode_t).
- *                        Must not be NULL.
+ *                        Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -1366,7 +1366,7 @@ i2c_RequestState_t I2c_Get_AddrMode( i2c_PeriphId_t periphId, i2c_AddrMode_t * c
  *        SDA low (bus recovery is not handled by the module).
  *
  * \param periphId [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
- * \param busBusy [out]: Pointer to store the bus state (\ref i2c_FlagState_t). Must not be NULL.
+ * \param busBusy [out]: Pointer to store the bus state (\ref i2c_FlagState_t). Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -1412,7 +1412,7 @@ i2c_RequestState_t I2c_Get_BusState( i2c_PeriphId_t periphId, i2c_FlagState_t * 
  *        is modified.
  *
  * \param periphId   [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration (copied). Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration (copied). Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -1458,7 +1458,7 @@ i2c_RequestState_t I2c_Set_DataConfig( i2c_PeriphId_t periphId, const i2c_DataCo
  * \brief Returns data handling configuration
  *
  * \param periphId    [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
- * \param dataConfig [out]: Pointer to store the configuration. Must not be NULL.
+ * \param dataConfig [out]: Pointer to store the configuration. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise (also if data handling is not initialized)
@@ -1496,7 +1496,7 @@ i2c_RequestState_t I2c_Get_DataConfig( i2c_PeriphId_t periphId, i2c_DataConfig_t
  *
  * \param periphId    [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
  * \param xferRequest [in]: Pointer to transfer request (copied, buffers are not). Must not be
- *                          NULL, slave address must fit the addressing mode.
+ *                          I2C_NULL_PTR, slave address must fit the addressing mode.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if the transfer was started.
  *         Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -1644,7 +1644,7 @@ i2c_RequestState_t I2c_Set_XferStop( i2c_PeriphId_t periphId )
  *
  * \param periphId   [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
  * \param xferState [out]: Pointer to store the state - \ref I2C_FUNCTION_ACTIVE while the transfer
- *                         is running. Must not be NULL.
+ *                         is running. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -1673,7 +1673,7 @@ i2c_RequestState_t I2c_Get_XferState( i2c_PeriphId_t periphId, i2c_FunctionState
  *
  * \param periphId   [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
  * \param xferError [out]: Pointer to store the error - \ref I2C_XFER_ERROR_NONE if the last
- *                         transfer finished successfully. Must not be NULL.
+ *                         transfer finished successfully. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -1714,7 +1714,7 @@ i2c_RequestState_t I2c_Get_XferError( i2c_PeriphId_t periphId, i2c_XferErrorId_t
  *        \ref I2C_REQUEST_ERROR is returned and nothing is modified.
  *
  * \param periphId    [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
- * \param slaveBuffer [in]: Pointer to the buffers (copied, buffers are not). Must not be NULL.
+ * \param slaveBuffer [in]: Pointer to the buffers (copied, buffers are not). Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if the slave listens.
  *         Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -1866,7 +1866,7 @@ i2c_RequestState_t I2c_Set_ListenStop( i2c_PeriphId_t periphId )
  *
  * \param periphId     [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
  * \param listenState [out]: Pointer to store the state - \ref I2C_FUNCTION_ACTIVE while the slave
- *                           listens. Must not be NULL.
+ *                           listens. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -1901,7 +1901,7 @@ i2c_RequestState_t I2c_Get_ListenState( i2c_PeriphId_t periphId, i2c_FunctionSta
  *        is running (\ref I2c_Get_XferState).
  *
  * \param periphId    [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
- * \param slaveBuffer [in]: Pointer to the buffers (copied, buffers are not). Must not be NULL.
+ * \param slaveBuffer [in]: Pointer to the buffers (copied, buffers are not). Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise (also for a master) returns
@@ -1932,7 +1932,7 @@ i2c_RequestState_t I2c_Set_SlaveBuffer( i2c_PeriphId_t periphId, const i2c_Slave
  * \brief Reads result of the last finished slave transfer (ended by STOP condition)
  *
  * \param periphId     [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
- * \param slaveResult [out]: Pointer to store the result. Must not be NULL.
+ * \param slaveResult [out]: Pointer to store the result. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise (also for a master) returns
@@ -2003,7 +2003,7 @@ i2c_RequestState_t I2c_Set_IrqPriority( i2c_PeriphId_t periphId, i2c_IrqPrio_t i
  * \brief Reads priority of I2C event interrupt (error interrupt uses the same priority)
  *
  * \param periphId [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
- * \param irqPrio [out]: Pointer to store the interrupt priority. Must not be NULL.
+ * \param irqPrio [out]: Pointer to store the interrupt priority. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -2045,7 +2045,7 @@ i2c_RequestState_t I2c_Get_IrqPriority( i2c_PeriphId_t periphId, i2c_IrqPrio_t *
  * \brief Returns registers of I2C peripheral
  *
  * \param periphId   [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
- * \param periphReg [out]: Pointer to store the register pointer. Must not be NULL.
+ * \param periphReg [out]: Pointer to store the register pointer. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -2073,8 +2073,8 @@ i2c_RequestState_t I2c_Get_PeriphReg( i2c_PeriphId_t periphId, I2C_TypeDef ** co
  * \brief Returns GPDMA request identifications of I2C peripheral
  *
  * \param periphId   [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
- * \param txRequest [out]: Pointer to store transmit request. Must not be NULL.
- * \param rxRequest [out]: Pointer to store receive request. Must not be NULL.
+ * \param txRequest [out]: Pointer to store transmit request. Must not be I2C_NULL_PTR.
+ * \param rxRequest [out]: Pointer to store receive request. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -2104,7 +2104,7 @@ i2c_RequestState_t I2c_Get_PeriphDmaReq( i2c_PeriphId_t periphId, gpdma_PeriphRe
  * \brief Returns data handling context of I2C peripheral
  *
  * \param periphId     [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
- * \param xferContext [out]: Pointer to store the context pointer. Must not be NULL.
+ * \param xferContext [out]: Pointer to store the context pointer. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -2864,7 +2864,7 @@ static i2c_RequestState_t I2c_Set_FastModePlus( i2c_PeriphId_t periphId, i2c_Fun
  * \brief Returns frequency of the selected I2C kernel clock (I2CCLK)
  *
  * \param periphId [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
- * \param clkFreq [out]: Pointer to store the frequency in Hz. Must not be NULL.
+ * \param clkFreq [out]: Pointer to store the frequency in Hz. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems (non-zero frequency). Otherwise returns
@@ -2914,7 +2914,7 @@ static i2c_RequestState_t I2c_Get_KernelClk( i2c_PeriphId_t periphId, i2c_FreqHz
  * \brief Returns speed mode of the SCL frequency
  *
  * \param busFreq    [in]: SCL frequency in Hz
- * \param speedMode [out]: Pointer to store the speed mode. Must not be NULL.
+ * \param speedMode [out]: Pointer to store the speed mode. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if the frequency is in range
  *         (1 - \ref I2C_BUS_FREQ_MAX_HZ). Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -3024,7 +3024,7 @@ static i2c_TimePs_t I2c_Get_SclPeriod( i2c_TimePs_t syncDelay, i2c_TimePs_t pres
  * \param busFreq       [in]: Required SCL frequency in Hz (1 - \ref I2C_BUS_FREQ_MAX_HZ)
  * \param analogFilter  [in]: Analog filter state, value from \ref i2c_AnalogFilter_t
  * \param digitalFilter [in]: Digital filter length, value from \ref i2c_DigitalFilter_t
- * \param timingReg    [out]: Pointer to store TIMINGR value. Must not be NULL.
+ * \param timingReg    [out]: Pointer to store TIMINGR value. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if valid timing was found.
  *         Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -3833,7 +3833,7 @@ static i2c_RequestState_t I2c_Set_TxFlush( i2c_PeriphId_t periphId )
  * \brief Checks configuration of I2C_XFER_MODE_NONE (no mode specific resources)
  *
  * \param periphId   [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be I2C_NULL_PTR.
  *
  * \return Returns \ref I2C_REQUEST_OK if the parameters are valid. Otherwise returns
  *         \ref I2C_REQUEST_ERROR.
