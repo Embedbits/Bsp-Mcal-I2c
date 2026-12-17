@@ -38,10 +38,10 @@ typedef enum
 /** \brief GPDMA handlers of one peripheral (registered in GPDMA module) */
 typedef struct
 {
-    gpdma_IsrErrCallback *TxErrorIsr;    /**< Transmission transfer error handler    */
-    gpdma_IsrErrCallback *RxErrorIsr;    /**< Reception transfer error handler       */
-    gpdma_IsrCallback    *TxCompleteIsr; /**< Transmission transfer complete handler */
-    gpdma_IsrCallback    *RxCompleteIsr; /**< Reception transfer complete handler    */
+    gpdma_IsrErrCallback_t *TxErrorIsr;    /**< Transmission transfer error handler    */
+    gpdma_IsrErrCallback_t *RxErrorIsr;    /**< Reception transfer error handler       */
+    gpdma_IsrCallback_t    *TxCompleteIsr; /**< Transmission transfer complete handler */
+    gpdma_IsrCallback_t    *RxCompleteIsr; /**< Reception transfer complete handler    */
 }   i2c_DmaIsrConfig_t;
 
 
@@ -152,10 +152,10 @@ I2C_DMA_DECLARE_HANDLERS( I2c6 );
 #define I2C_DMA_TRANSFERS_CNT        ( 1u )
 
 /** GPDMA errors reported to the user */
-#define I2C_DMA_ERROR_MASK           ( GPDMA_ERROR_TRANSFER      | \
-                                       GPDMA_ERROR_CONFIG_UPDATE | \
-                                       GPDMA_ERROR_CONFIG_ERROR  | \
-                                       GPDMA_ERROR_TRIG_OVERRUN    )
+#define I2C_DMA_ERROR_MASK           ( (gpdma_ErrorMaskId_t)( (uint32_t)GPDMA_ERROR_TRANSFER      | \
+                                                              (uint32_t)GPDMA_ERROR_CONFIG_UPDATE | \
+                                                              (uint32_t)GPDMA_ERROR_CONFIG_ERROR  | \
+                                                              (uint32_t)GPDMA_ERROR_TRIG_OVERRUN    ) )
 
 /* ========================== EXPORTED VARIABLES ============================ */
 
@@ -210,7 +210,7 @@ static i2c_DmaChannelState_t i2c_DmaChannelState[ I2C_PERIPH_CNT ][ I2C_DMA_DIR_
  * \brief Checks DMA related part of the data handling configuration
  *
  * \param periphId   [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be I2C_NULL_PTR.
  *
  * \return Returns \ref I2C_REQUEST_OK if DMA identifications and priorities are valid and the
  *         transmit channel differs from the receive channel. Otherwise returns
@@ -1125,7 +1125,7 @@ static i2c_RequestState_t I2c_Dma_Set_Stop( i2c_PeriphId_t periphId, i2c_DmaDir_
  *
  * \param periphId   [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
  * \param dmaDir     [in]: Data transfer direction
- * \param remaining [out]: Pointer to store the remaining block size. Must not be NULL.
+ * \param remaining [out]: Pointer to store the remaining block size. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
@@ -1166,7 +1166,7 @@ static i2c_RequestState_t I2c_Dma_Get_Remaining( i2c_PeriphId_t periphId, i2c_Dm
  *
  * \param periphId   [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
  * \param dmaDir     [in]: Data transfer direction
- * \param fifoLevel [out]: Pointer to store the FIFO level. Must not be NULL.
+ * \param fifoLevel [out]: Pointer to store the FIFO level. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
