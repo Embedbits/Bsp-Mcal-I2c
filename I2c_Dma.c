@@ -43,10 +43,10 @@ typedef enum
 /** \brief DMA handlers of one peripheral (registered in DMA module) */
 typedef struct
 {
-    dma_IsrCallback TxErrorIsr;    /**< Transmission transfer error handler    */
-    dma_IsrCallback RxErrorIsr;    /**< Reception transfer error handler       */
-    dma_IsrCallback TxCompleteIsr; /**< Transmission transfer complete handler */
-    dma_IsrCallback RxCompleteIsr; /**< Reception transfer complete handler    */
+    dma_IsrCallback_t TxErrorIsr;    /**< Transmission transfer error handler    */
+    dma_IsrCallback_t RxErrorIsr;    /**< Reception transfer error handler       */
+    dma_IsrCallback_t TxCompleteIsr; /**< Transmission transfer complete handler */
+    dma_IsrCallback_t RxCompleteIsr; /**< Reception transfer complete handler    */
 }   i2c_DmaIsrConfig_t;
 
 
@@ -159,7 +159,7 @@ static i2c_DmaChannelState_t i2c_DmaChannelState[ I2C_PERIPH_CNT ][ I2C_DMA_DIR_
  * \brief Checks DMA related part of the data handling configuration
  *
  * \param periphId   [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be I2C_NULL_PTR.
  *
  * \return Returns \ref I2C_REQUEST_OK if the DMA channels are items of the lists \ref i2c_TxDma_t /
  *         \ref i2c_RxDma_t of the I2C peripheral, the priorities are valid and the transmit channel
@@ -1205,7 +1205,7 @@ static i2c_RequestState_t I2c_Dma_Set_Stop( i2c_PeriphId_t periphId, i2c_DmaDir_
  *
  * \param periphId   [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
  * \param dmaDir     [in]: Direction, value from \ref i2c_DmaDir_t
- * \param remaining [out]: Pointer to store the remaining count of bytes. Must not be NULL.
+ * \param remaining [out]: Pointer to store the remaining count of bytes. Must not be I2C_NULL_PTR.
  *
  * \return Function processing state. Returns \ref I2C_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref I2C_REQUEST_ERROR.
