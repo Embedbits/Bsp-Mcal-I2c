@@ -36,7 +36,7 @@
  * \note  Polling mode has no mode specific resources - every peripheral is supported.
  *
  * \param periphId   [in]: I2C peripheral identification, value from \ref i2c_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be I2C_NULL_PTR.
  *
  * \return Returns \ref I2C_REQUEST_OK if the configuration is valid. Otherwise returns
  *         \ref I2C_REQUEST_ERROR.
