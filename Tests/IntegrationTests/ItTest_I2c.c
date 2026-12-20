@@ -452,7 +452,7 @@ void It_I2c_Get_BusState_IdleBusWithPullUps_BusFree( void )
 /**
  * \brief   I2c_Init() on target rejects invalid configurations.
  *
- * \details Calls I2c_Init() with NULL, bus frequency 0 and invalid peripheral.
+ * \details Calls I2c_Init() with I2C_NULL_PTR, bus frequency 0 and invalid peripheral.
  *
  * \par Expected results
  * - I2C_REQUEST_ERROR in all cases.

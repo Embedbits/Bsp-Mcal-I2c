@@ -79,22 +79,26 @@ extern "C" {
 /* ========================== EXPORTED MACROS =============================== */
 
 /** Encode pin configuration (peripheral, port, pin, alternate function) into single bit-mask */
-#define I2C_PIN_BIT_MASK_ENCODE( PERIPH_ID, PORT_ID, PIN_ID, AF_ID )    ( ( (PERIPH_ID) << I2C_BIT_MASK_PERIPH_BIT_OFFSET ) | \
-                                                                          ( (PORT_ID)   << I2C_BIT_MASK_PORT_BIT_OFFSET   ) | \
-                                                                          ( (PIN_ID)    << I2C_BIT_MASK_PIN_BIT_OFFSET    ) | \
-                                                                          ( (AF_ID)     << I2C_BIT_MASK_AF_BIT_OFFSET     )   )
+#define I2C_PIN_BIT_MASK_ENCODE( PERIPH_ID, PORT_ID, PIN_ID, AF_ID )    ( ( (uint32_t)(PERIPH_ID) << I2C_BIT_MASK_PERIPH_BIT_OFFSET ) | \
+                                                                          ( (uint32_t)(PORT_ID)   << I2C_BIT_MASK_PORT_BIT_OFFSET   ) | \
+                                                                          ( (uint32_t)(PIN_ID)    << I2C_BIT_MASK_PIN_BIT_OFFSET    ) | \
+                                                                          ( (uint32_t)(AF_ID)     << I2C_BIT_MASK_AF_BIT_OFFSET     )   )
 
 /** Extract peripheral ID from encoded pin value */
-#define I2C_BIT_MASK_DECODE_PERIPH( CODED_VAL )     ( ( (CODED_VAL) >> I2C_BIT_MASK_PERIPH_BIT_OFFSET ) & I2C_BIT_MASK_FIELD )
+#define I2C_BIT_MASK_DECODE_PERIPH( CODED_VAL )  \
+    ( ( (uint32_t)(CODED_VAL) >> I2C_BIT_MASK_PERIPH_BIT_OFFSET ) & I2C_BIT_MASK_FIELD )
 
 /** Extract port ID from encoded pin value */
-#define I2C_BIT_MASK_DECODE_PORT( CODED_VAL )       ( ( (CODED_VAL) >> I2C_BIT_MASK_PORT_BIT_OFFSET ) & I2C_BIT_MASK_FIELD )
+#define I2C_BIT_MASK_DECODE_PORT( CODED_VAL )  \
+    ( ( (uint32_t)(CODED_VAL) >> I2C_BIT_MASK_PORT_BIT_OFFSET ) & I2C_BIT_MASK_FIELD )
 
 /** Extract pin ID from encoded pin value */
-#define I2C_BIT_MASK_DECODE_PIN( CODED_VAL )        ( ( (CODED_VAL) >> I2C_BIT_MASK_PIN_BIT_OFFSET ) & I2C_BIT_MASK_FIELD )
+#define I2C_BIT_MASK_DECODE_PIN( CODED_VAL )  \
+    ( ( (uint32_t)(CODED_VAL) >> I2C_BIT_MASK_PIN_BIT_OFFSET ) & I2C_BIT_MASK_FIELD )
 
 /** Extract alternate function ID from encoded pin value */
-#define I2C_BIT_MASK_DECODE_AF( CODED_VAL )         ( ( (CODED_VAL) >> I2C_BIT_MASK_AF_BIT_OFFSET ) & I2C_BIT_MASK_FIELD )
+#define I2C_BIT_MASK_DECODE_AF( CODED_VAL )  \
+    ( ( (uint32_t)(CODED_VAL) >> I2C_BIT_MASK_AF_BIT_OFFSET ) & I2C_BIT_MASK_FIELD )
 
 /* ============================== TYPEDEFS ================================== */
 
